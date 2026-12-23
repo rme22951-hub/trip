@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سفر پنجشنبه به عباس‌آباد</title>
+
+  <!-- فونت فارسی وزیرمتن از گوگل فونت -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Vazirmatn', 'Tahoma', 'sans-serif'],
+          },
+          colors: {
+            cream: '#fdfbf7',
+            paper: '#f7f2e7',
+            corolla: '#d6c294',
+            corollaDark: '#bfa36f',
+            forest: '#2d5a43',
+            forestLight: '#4a7c59',
+            caspian: '#2a7f8e',
+            terracotta: '#c86d51',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Vazirmatn', Tahoma, sans-serif;
+      background: linear-gradient(160deg, #eef5ef 0%, #fdfbf7 45%, #f4efe3 100%);
+      color: #24342b;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* انیمیشن‌های نرم و داستان‌گونه */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes driveBounce {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-2.5px); }
+    }
+    @keyframes cloudDrift {
+      0% { transform: translateX(0px); }
+      50% { transform: translateX(18px); }
+      100% { transform: translateX(0px); }
+    }
+    @keyframes fadeInSlide {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes wheelSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .animate-float { animation: floatSlow 4s ease-in-out infinite; }
+    .animate-bounce-car { animation: driveBounce 0.6s ease-in-out infinite; }
+    .animate-cloud { animation: cloudDrift 10s ease-in-out infinite; }
+    .scene-enter { animation: fadeInSlide 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    /* کارت‌های سبک کتاب داستان */
+    .story-card {
+      background: rgba(253, 251, 247, 0.94);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid #e6dcc8;
+      box-shadow: 0 12px 32px -8px rgba(45, 90, 67, 0.12);
+    }
+
+    /* دکمه‌های بازی */
+    .btn-primary {
+      background: linear-gradient(135deg, #2d5a43 0%, #3d7558 100%);
+      color: #fff;
+      box-shadow: 0 6px 16px -4px rgba(45, 90, 67, 0.45);
+      transition: all 0.2s ease;
+    }
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px -4px rgba(45, 90, 67, 0.55);
+    }
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(0px);
+    }
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: #2d5a43;
+      border: 1.5px solid #cfe0d5;
+      transition: all 0.2s ease;
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: #f1f7f3;
+      border-color: #4a7c59;
+      transform: translateY(-1px);
+    }
+
+    .btn-choice {
+      background: #fffdf9;
+      border: 1.5px solid #e5dac5;
+      transition: all 0.2s ease;
+      text-align: right;
+    }
+    .btn-choice:hover:not(:disabled) {
+      border-color: #bfa36f;
+      background: #faf4e6;
+      transform: translateX(-3px);
+    }
+
+    /* بوم مینی‌گیم رانندگی */
+    #roadCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 1rem;
+      touch-action: none;
+    }
+
+    /* اسکرول‌بار ظریف */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f4efe3; }
+    ::-webkit-scrollbar-thumb { background: #c5b494; border-radius: 999px; }
+  </style>
+</head>
+<body class="pb-12">
+
+  <!-- نوار وضعیت بالای صفحه (HUD و نقشه پیشرفت سفر) -->
+  <header id="hudHeader" class="sticky top-0 z-30 bg-cream/90 backdrop-blur-md border-b border-[#e6dcc8] shadow-sm transition-all">
+    <div class="max-w-4xl mx-auto px-3 sm:px-5 py-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- عنوان و دکمه صدا -->
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-forest text-white text-lg shadow-sm">🥑</span>
+          <div>
+            <h1 class="text-sm sm:text-base font-extrabold text-forest leading-tight">سفر پنجشنبه به عباس‌آباد</h1>
+            <p class="text-[11px] text-gray-500">داستان لیلا و تویوتا کرولای ۲۰۱۲ بژ طلایی</p>
+          </div>
+        </div>
+
+        <!-- شاخص حال‌وهوای سفر و دکمه صدا -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div class="flex items-center gap-2 bg-paper px-3 py-1.5 rounded-full border border-[#e6dcc8]">
+            <span class="text-xs font-semibold text-forest">حال‌وهوای سفر:</span>
+            <div class="w-16 sm:w-24 h-2.5 bg-[#e6dcc8] rounded-full overflow-hidden">
+              <div id="joyBar" class="h-full bg-gradient-to-l from-amber-400 to-emerald-500 rounded-full transition-all duration-500" style="width: 65%;"></div>
+            </div>
+            <span id="joyValue" class="text-xs font-bold text-amber-700">۶۵٪</span>
+          </div>
+
+          <button id="soundToggle" onclick="toggleSound()" title="قطع و وصل صدا"
+            class="w-9 h-9 rounded-full bg-white border border-[#e6dcc8] flex items-center justify-center text-forest hover:bg-paper transition shadow-sm">
+            🔊
+          </button>
+        </div>
+      </div>
+
+      <!-- نوار پیشرفت ۵ مرحله‌ای سفر -->
+      <div class="mt-2.5 pt-2 border-t border-[#efe7d8]">
+        <div class="flex items-center justify-between text-[11px] sm:text-xs font-medium text-gray-500 overflow-x-auto gap-1 pb-0.5" id="journeySteps">
+          <!-- توسط جاوااسکریپت رندر می‌شود -->
+        </div>
+      </div>
+
+      <!-- نوار صندوق عقب و سبد خرید -->
+      <div id="inventoryBar" class="mt-2 flex items-center gap-1.5 flex-wrap hidden">
+        <span class="text-[11px] font-bold text-forest/80 ml-1">🎒 صندوق عقب و سبد خرید:</span>
+        <div id="inventoryChips" class="flex items-center gap-1.5 flex-wrap"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- کانتینر اصلی صحنه‌های بازی -->
+  <main class="max-w-4xl mx-auto px-3 sm:px-5 mt-5">
+    <div id="gameContainer" class="story-card rounded-3xl overflow-hidden">
+      <!-- محتوای هر فصل اینجا قرار می‌گیرد -->
+    </div>
+  </main>
+
+  <!-- پنجره پیام‌های راهنما (جایگزین alert) -->
+  <div id="toastBox" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300">
+    <div id="toastContent" class="bg-forest text-white px-5 py-2.5 rounded-2xl shadow-xl text-sm font-medium flex items-center gap-2 border border-emerald-400/30">
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       ۱. سیستم صوتی ملایم با Web Audio API (بدون نیاز به فایل خارجی)
+       ========================================================================= */
+    const SoundFX = {
+      ctx: null,
+      enabled: true,
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      },
+
+      playTone(freq, duration = 0.14, type = 'sine', volume = 0.08, delay = 0) {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+          gain.gain.setValueAtTime(0.001, this.ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(volume, this.ctx.currentTime + delay + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(this.ctx.currentTime + delay);
+          osc.stop(this.ctx.currentTime + delay + duration + 0.02);
+        } catch (e) {
+          // نادیده گرفتن خطاهای احتمالی مرورگر
+        }
+      },
+
+      click() { this.playTone(520, 0.08, 'sine', 0.06); },
+      chime() {
+        this.playTone(523.25, 0.16, 'triangle', 0.07, 0);
+        this.playTone(659.25, 0.18, 'triangle', 0.07, 0.09);
+        this.playTone(783.99, 0.25, 'triangle', 0.07, 0.18);
+      },
+      horn() {
+        this.playTone(392, 0.18, 'sawtooth', 0.035, 0);
+        this.playTone(493.88, 0.18, 'sawtooth', 0.035, 0);
+      },
+      oops() {
+        this.playTone(260, 0.15, 'sine', 0.07, 0);
+        this.playTone(210, 0.2, 'sine', 0.07, 0.1);
+      }
+    };
+
+    function toggleSound() {
+      SoundFX.enabled = !SoundFX.enabled;
+      document.getElementById('soundToggle').textContent = SoundFX.enabled ? '🔊' : '🔇';
+      if (SoundFX.enabled) SoundFX.click();
+    }
+
+    /* =========================================================================
+       ۲. وضعیت اصلی بازی (Game State)
+       ========================================================================= */
+    const JOURNEY_STOPS = [
+      { id: 0, label: 'تهران' },
+      { id: 1, label: 'جاده چالوس' },
+      { id: 2, label: 'ویلاهای عباس‌آباد' },
+      { id: 3, label: 'پنجشنبه‌بازار' },
+      { id: 4, label: 'دورهمی ویلا' }
+    ];
+
+    const PACK_ITEMS = [
+      {
+        id: 'tea_cake',
+        name: 'فلاکس چای و کیک خانگی',
+        icon: '🫖',
+        desc: 'برای شادی و محسن در ویلای عباس‌آباد',
+        reaction: 'همسر لیلا لبخند می‌زند: «عالیه! شادی عاشق کیک خانگی توئه. چای هم تو جاده چالوس می‌چسبه.»',
+        joy: 8
+      },
+      {
+        id: 'nirvana_book',
+        name: 'دفتر نقاشی و مدادرنگی',
+        icon: '🎨',
+        desc: 'هدیه برای نیروانای ۵ ساله',
+        reaction: 'پریسا با ذوق می‌گوید: «وای نیروانا ببینه بال درمیاره! حتماً برامون نقاشی دریا و ویلا می‌کشه.»',
+        joy: 10
+      },
+      {
+        id: 'playlist',
+        name: 'عینک آفتابی و پلی‌لیست جاده',
+        icon: '🕶️',
+        desc: 'آهنگ‌های شاد برای مسیر شمال',
+        reaction: 'پریسا می‌گوید: «بذار آهنگای جاده رو آماده کنم، کرولا با این موزیکا خودش تا مازندران می‌ره!»',
+        joy: 7
+      },
+      {
+        id: 'avocado_bag',
+        name: 'سبد پارچه‌ای بزرگ',
+        icon: '🧺',
+        desc: 'مخصوص خرید آووکادو از پنجشنبه‌بازار',
+        reaction: 'لیلا می‌گوید: «بدون این سبد که نمی‌شه رفت پنجشنبه‌بازار عباس‌آباد! باید کلی آووکادوی تازه بگیریم.»',
+        joy: 8
+      }
+    ];
+
+    let state = {};
+
+    function resetState() {
+      state = {
+        chapter: 'start', // start, tehran, road, pitstop, villas, market, ending
+        stepIndex: 0,
+        joy: 65,
+        inventory: [],
+        packedIds: [],
+        roadScore: 0,
+        roadSkipped: false,
+        pitstopChoice: '',
+        villaStep: 0, // 0: ویلای لیلا، 1: ویلای محسن و شادی
+        nirvanaGifted: false,
+        visitedStalls: {
+          herbs: false,
+          toys: false,
+          bread: false,
+          avocado: false
+        },
+        avocadosPicked: [], // ids of ripe avocados picked
+        avocadoMistakes: 0
+      };
+    }
+
+    function toPersianDigits(num) {
+      return String(num).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+    }
+
+    function addJoy(amount) {
+      state.joy = Math.max(0, Math.min(100, state.joy + amount));
+      updateHUD();
+    }
+
+    function addInventory(icon, label) {
+      if (!state.inventory.some(i => i.label === label)) {
+        state.inventory.push({ icon, label });
+        updateHUD();
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg, icon = '✨') {
+      const box = document.getElementById('toastBox');
+      const content = document.getElementById('toastContent');
+      content.innerHTML = `<span>${icon}</span><span>${msg}</span>`;
+      box.classList.remove('opacity-0', 'translate-y-2');
+      box.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('opacity-0', 'translate-y-2');
+        box.classList.remove('opacity-100', 'translate-y-0');
+      }, 2800);
+    }
+
+    function updateHUD() {
+      // حال‌وهوای سفر
+      document.getElementById('joyBar').style.width = state.joy + '%';
+      document.getElementById('joyValue').textContent = toPersianDigits(state.joy) + '٪';
+
+      // مراحل سفر
+      const stepsEl = document.getElementById('journeySteps');
+      stepsEl.innerHTML = JOURNEY_STOPS.map((s, idx) => {
+        const active = idx === state.stepIndex;
+        const done = idx < state.stepIndex;
+        return `
+          <div class="flex items-center gap-1 shrink-0 ${active ? 'text-forest font-bold' : done ? 'text-emerald-700' : 'text-gray-400'}">
+            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] ${
+              active ? 'bg-forest text-white shadow-sm' : done ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-200 text-gray-500'
+            }">${done ? '✓' : toPersianDigits(idx + 1)}</span>
+            <span>${s.label}</span>
+          </div>
+          ${idx < JOURNEY_STOPS.length - 1 ? '<span class="text-gray-300 mx-0.5">←</span>' : ''}
+        `;
+      }).join('');
+
+      // صندوق عقب و سبد خرید
+      const invBar = document.getElementById('inventoryBar');
+      const invChips = document.getElementById('inventoryChips');
+      if (state.inventory.length > 0) {
+        invBar.classList.remove('hidden');
+        invChips.innerHTML = state.inventory.map(item => `
+          <span class="inline-flex items-center gap-1 bg-white border border-[#e6dcc8] px-2.5 py-0.5 rounded-full text-[11px] font-medium text-forest shadow-sm">
+            <span>${item.icon}</span><span>${item.label}</span>
+          </span>
+        `).join('');
+      } else {
+        invBar.classList.add('hidden');
+      }
+    }
+
+    /* =========================================================================
+       ۳. تصویرسازی‌های اختصاصی SVG (از جمله تویوتا کرولا ۲۰۱۲ بژ طلایی)
+       ========================================================================= */
+
+    // تصویر تویوتا کرولای مدل ۲۰۱۲ به رنگ بژ طلایی (#d6c294 / #bfa36f)
+    function svgCorolla2012(x = 0, y = 0, scale = 1, animate = true) {
+      return `
+        <g transform="translate(${x}, ${y}) scale(${scale})" class="${animate ? 'animate-bounce-car' : ''}">
+          <!-- سایه زیر خودرو -->
+          <ellipse cx="115" cy="76" rx="98" ry="8" fill="#1e2e24" opacity="0.22" />
+          <!-- بدنه اصلی سدان کرولا ۲۰۱۲ بژ طلایی -->
+          <path d="M 22 58 Q 20 44 35 41 L 68 37 L 95 19 Q 112 15 145 16 Q 168 17 182 35 L 204 40 Q 214 43 213 56 L 210 66 Q 206 70 195 70 L 32 70 Q 22 69 22 58 Z"
+                fill="url(#corollaGoldGrad)" stroke="#8c7449" stroke-width="1.6" />
+          <!-- خط طراحی کناری بدنه -->
+          <path d="M 30 50 Q 115 47 205 51" stroke="#f0e3c0" stroke-width="1.5" fill="none" opacity="0.85" />
+          <path d="M 35 55 Q 115 53 198 56" stroke="#9e8455" stroke-width="1" fill="none" opacity="0.55" />
+          <!-- شیشه‌های خودرو -->
+          <path d="M 73 37 L 97 22 Q 112 19 128 20 L 128 38 Z" fill="#5e8791" stroke="#3c5a61" stroke-width="1.2" />
+          <path d="M 133 20 Q 158 20 174 36 L 133 38 Z" fill="#6b96a1" stroke="#3c5a61" stroke-width="1.2" />
+          <!-- انعکاس نور روی شیشه -->
+          <path d="M 85 35 L 103 23 L 111 23 L 94 35 Z" fill="#ffffff" opacity="0.3" />
+          <path d="M 140 36 L 154 24 L 160 24 L 147 36 Z" fill="#ffffff" opacity="0.25" />
+          <!-- دستگیره درها -->
+          <rect x="115" y="43" width="9" height="2.6" rx="1.2" fill="#8c7449" />
+          <rect x="152" y="43" width="9" height="2.6" rx="1.2" fill="#8c7449" />
+          <!-- آینه بغل بژ طلایی -->
+          <ellipse cx="171" cy="38" rx="5.5" ry="3.5" fill="#d6c294" stroke="#8c7449" stroke-width="1" />
+          <!-- چراغ جلو (سمت راست) و چراغ عقب (سمت چپ) -->
+          <path d="M 199 42 L 211 45 L 210 52 L 197 50 Z" fill="#fff7d6" stroke="#bfa36f" stroke-width="1" />
+          <path d="M 23 44 L 33 43 L 33 52 L 22 52 Z" fill="#d9534f" stroke="#8f2d2a" stroke-width="1" />
+          <!-- چرخ عقب -->
+          <circle cx="62" cy="68" r="15" fill="#2b302d" />
+          <circle cx="62" cy="68" r="9" fill="#d8dce0" stroke="#7d858a" stroke-width="1.2" />
+          <circle cx="62" cy="68" r="3" fill="#555c60" />
+          <!-- چرخ جلو -->
+          <circle cx="172" cy="68" r="15" fill="#2b302d" />
+          <circle cx="172" cy="68" r="9" fill="#d8dce0" stroke="#7d858a" stroke-width="1.2" />
+          <circle cx="172" cy="68" r="3" fill="#555c60" />
+        </g>
+      `;
+    }
+
+    function svgStartBanner() {
+      return `
+        <svg viewBox="0 0 800 260" class="w-full h-auto block">
+          <defs>
+            <linearGradient id="skyStart" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#cde9f0" />
+              <stop offset="65%" stop-color="#f7efe0" />
+              <stop offset="100%" stop-color="#e5f0df" />
+            </linearGradient>
+            <linearGradient id="corollaGoldGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#e6d6ae" />
+              <stop offset="50%" stop-color="#d6c294" />
+              <stop offset="100%" stop-color="#bfa36f" />
+            </linearGradient>
+          </defs>
+          <rect width="800" height="260" fill="url(#skyStart)" />
+
+          <!-- خورشید صبحگاهی -->
+          <circle cx="690" cy="58" r="30" fill="#fde68a" opacity="0.9" />
+          <circle cx="690" cy="58" r="42" fill="#fde68a" opacity="0.25" />
+
+          <!-- ابرهای متحرک -->
+          <g class="animate-cloud" opacity="0.85">
+            <ellipse cx="140" cy="52" rx="34" ry="14" fill="#fff" />
+            <ellipse cx="165" cy="48" rx="24" ry="12" fill="#fff" />
+            <ellipse cx="520" cy="42" rx="30" ry="11" fill="#fff" />
+            <ellipse cx="545" cy="39" rx="20" ry="10" fill="#fff" />
+          </g>
+
+          <!-- کوه دماوند و کوه‌های البرز (تهران سمت راست، مازندران سرسبز سمت چپ) -->
+          <path d="M 480 185 L 610 75 L 740 185 Z" fill="#9fb5bf" />
+          <path d="M 580 100 L 610 75 L 640 100 L 625 108 L 610 96 L 595 108 Z" fill="#ffffff" opacity="0.92" />
+          <!-- برج میلاد تهران در دوردست -->
+          <g transform="translate(718, 92)" opacity="0.7">
+            <rect x="6" y="42" width="4" height="50" fill="#6b7f87" />
+            <polygon points="3,42 13,42 11,26 5,26" fill="#586c73" />
+            <line x1="8" y1="26" x2="8" y2="8" stroke="#586c73" stroke-width="2" />
+          </g>
+
+          <!-- تپه‌های سرسبز مازندران در سمت چپ -->
+          <path d="M -20 190 Q 120 105 280 175 T 550 185 L 550 220 L -20 220 Z" fill="#5b8e6b" />
+          <path d="M -20 200 Q 90 140 210 195 L 210 225 L -20 225 Z" fill="#3e6f4f" />
+
+          <!-- درختان کاج و پرتقال شمال -->
+          <g transform="translate(55, 138)">
+            <rect x="12" y="34" width="6" height="16" fill="#6d4c3d" />
+            <polygon points="15,0 0,38 30,38" fill="#2d5a43" />
+          </g>
+          <g transform="translate(115, 146)">
+            <rect x="10" y="28" width="5" height="14" fill="#6d4c3d" />
+            <circle cx="12" cy="20" r="16" fill="#4a7c59" />
+            <circle cx="7" cy="18" r="2.6" fill="#f59e0b" />
+            <circle cx="17" cy="22" r="2.6" fill="#f59e0b" />
+            <circle cx="13" cy="13" r="2.6" fill="#f59e0b" />
+          </g>
+
+          <!-- جاده -->
+          <rect x="0" y="188" width="800" height="72" fill="#525c57" />
+          <line x1="0" y1="224" x2="800" y2="224" stroke="#f6e7c1" stroke-width="3.5" stroke-dasharray="22 18" />
+
+          <!-- تویوتا کرولای ۲۰۱۲ بژ طلایی لیلا -->
+          ${svgCorolla2012(280, 142, 1.05, true)}
+        </svg>
+      `;
+    }
+
+    function svgTehranMorning() {
+      return `
+        <svg viewBox="0 0 800 230" class="w-full h-auto block">
+          <defs>
+            <linearGradient id="tehranSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#bfe2f2" />
+              <stop offset="100%" stop-color="#fdf4df" />
+            </linearGradient>
+            <linearGradient id="corollaGoldGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#e6d6ae" />
+              <stop offset="50%" stop-color="#d6c294" />
+              <stop offset="100%" stop-color="#bfa36f" />
+            </linearGradient>
+          </defs>
+          <rect width="800" height="230" fill="url(#tehranSky)" />
+          <!-- کوه البرز و برج میلاد -->
+          <path d="M 0 165 L 180 85 L 340 165 L 520 75 L 700 165 L 800 120 L 800 180 L 0 180 Z" fill="#b4c5cc" opacity="0.6" />
+          <g transform="translate(650, 52)" opacity="0.65">
+            <rect x="7" y="45" width="5" height="65" fill="#63767d" />
+            <polygon points="3,45 16,45 13,26 6,26" fill="#4e6168" />
+            <line x1="9.5" y1="26" x2="9.5" y2="5" stroke="#4e6168" stroke-width="2" />
+          </g>
+          <!-- ساختمان‌های محله تهران -->
+          <rect x="40" y="88" width="90" height="82" rx="4" fill="#e8dfd1" stroke="#d1c4ae" />
+          <rect x="55" y="102" width="16" height="18" rx="2" fill="#89b0bd" />
+          <rect x="82" y="102" width="16" height="18" rx="2" fill="#89b0bd" />
+          <rect x="55" y="130" width="16" height="18" rx="2" fill="#89b0bd" />
+          <rect x="82" y="130" width="16" height="18" rx="2" fill="#89b0bd" />
+
+          <rect x="145" y="108" width="75" height="62" rx="4" fill="#f0e7d8" stroke="#d1c4ae" />
+          <rect x="160" y="122" width="15" height="16" rx="2" fill="#89b0bd" />
+          <rect x="188" y="122" width="15" height="16" rx="2" fill="#89b0bd" />
+
+          <!-- درخت چنار تهران -->
+          <rect x="258" y="130" width="8" height="40" fill="#755543" />
+          <circle cx="262" cy="116" r="24" fill="#5e8c61" />
+
+          <!-- پیاده‌رو و خیابان -->
+          <rect x="0" y="168" width="800" height="16" fill="#dfd5c3" />
+          <rect x="0" y="184" width="800" height="46" fill="#5c6460" />
+
+          <!-- کرولای بژ طلایی پارک‌شده برای بستن صندوق عقب -->
+          ${svgCorolla2012(340, 128, 1.0, false)}
+
+          <!-- برچسب مدل خودرو -->
+          <g transform="translate(390, 102)">
+            <rect x="0" y="0" width="175" height="24" rx="12" fill="#ffffff" opacity="0.92" stroke="#d6c294" />
+            <text x="87" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="#5c4928">تویوتا کرولا ۲۰۱۲ • بژ طلایی</text>
+          </g>
+        </svg>
+      `;
+    }
+
+    function svgAbbasabadVillas(isMohsenVilla = false) {
+      return `
+        <svg viewBox="0 0 800 240" class="w-full h-auto block">
+          <defs>
+            <linearGradient id="northSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#b8e0e6" />
+              <stop offset="100%" stop-color="#e9f5ec" />
+            </linearGradient>
+            <linearGradient id="corollaGoldGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#e6d6ae" />
+              <stop offset="50%" stop-color="#d6c294" />
+              <stop offset="100%" stop-color="#bfa36f" />
+            </linearGradient>
+          </defs>
+          <rect width="800" height="240" fill="url(#northSky)" />
+
+          <!-- کوه‌های مه‌آلود جنگلی مازندران -->
+          <path d="M 0 175 Q 160 85 330 155 T 680 130 L 800 155 L 800 200 L 0 200 Z" fill="#639473" opacity="0.7" />
+          <path d="M 0 185 Q 200 120 420 175 T 800 165 L 800 240 L 0 240 Z" fill="#467a57" />
+
+          <!-- چمن حیاط ویلا -->
+          <rect x="0" y="182" width="800" height="58" fill="#5a9163" />
+
+          <!-- ویلای شمالی با سقف شیروانی -->
+          <g transform="translate(270, 62)">
+            <!-- بدنه ویلا -->
+            <rect x="25" y="55" width="210" height="80" rx="6" fill="${isMohsenVilla ? '#fff8eb' : '#fdfbf7'}" stroke="#d9cbb3" stroke-width="2" />
+            <!-- سقف شیروانی -->
+            <polygon points="8,58 130,5 252,58" fill="${isMohsenVilla ? '#2a7f8e' : '#c86d51'}" stroke="#6b3a2b" stroke-width="1.5" />
+            <!-- بالکن و پنجره‌ها -->
+            <rect x="50" y="75" width="42" height="36" rx="4" fill="#88bac4" stroke="#5e8791" stroke-width="1.5" />
+            <rect x="168" y="75" width="42" height="36" rx="4" fill="#88bac4" stroke="#5e8791" stroke-width="1.5" />
+            <!-- در چوبی ویلا -->
+            <rect x="112" y="85" width="36" height="50" rx="4" fill="#8f5d3c" />
+            <circle cx="141" cy="112" r="2.5" fill="#fde68a" />
+            <!-- تابلوی ویلا -->
+            <rect x="55" y="14" width="150" height="22" rx="11" fill="#ffffff" opacity="0.95" />
+            <text x="130" y="29" text-anchor="middle" font-size="11" font-weight="700" fill="#2d5a43">
+              ${isMohsenVilla ? 'ویلای محسن، شادی و نیروانا' : 'ویلای لیلا و همسرش • عباس‌آباد'}
+            </text>
+          </g>
+
+          <!-- درختان مرکبات (پرتقال و نارنج) -->
+          <g transform="translate(110, 115)">
+            <rect x="18" y="45" width="8" height="32" fill="#6b4a36" />
+            <circle cx="22" cy="34" r="28" fill="#2d5a43" />
+            <circle cx="12" cy="28" r="4" fill="#f59e0b" />
+            <circle cx="30" cy="32" r="4" fill="#f59e0b" />
+            <circle cx="20" cy="44" r="4" fill="#f59e0b" />
+          </g>
+          <g transform="translate(620, 120)">
+            <rect x="16" y="42" width="8" height="30" fill="#6b4a36" />
+            <circle cx="20" cy="32" r="26" fill="#35694e" />
+            <circle cx="12" cy="26" r="3.8" fill="#f59e0b" />
+            <circle cx="28" cy="35" r="3.8" fill="#f59e0b" />
+          </g>
+
+          <!-- کرولای بژ طلایی پارک‌شده در حیاط ویلا -->
+          ${svgCorolla2012(50, 152, 0.85, false)}
+        </svg>
+      `;
+    }
+
+    function svgThursdayMarket() {
+      return `
+        <svg viewBox="0 0 800 220" class="w-full h-auto block">
+          <rect width="800" height="220" fill="#f6efe0" />
+          <!-- آسمان ملایم -->
+          <rect width="800" height="120" fill="#d4ecf2" />
+          <!-- ریسه پرچم‌های رنگی بازار محلی -->
+          <path d="M 0 35 Q 200 75 400 35 T 800 35" stroke="#8c7449" stroke-width="2" fill="none" />
+          <polygon points="80,47 96,49 87,64" fill="#e07a5f" />
+          <polygon points="170,54 186,54 178,70" fill="#3d7558" />
+          <polygon points="260,51 276,49 269,66" fill="#f2cc8f" />
+          <polygon points="350,41 366,38 359,55" fill="#2a7f8e" />
+          <polygon points="460,42 476,45 467,60" fill="#e07a5f" />
+          <polygon points="560,52 576,53 568,69" fill="#3d7558" />
+          <polygon points="660,48 676,45 669,62" fill="#f2cc8f" />
+
+          <!-- غرفه چپ: سبزی محلی -->
+          <g transform="translate(55, 85)">
+            <rect x="10" y="38" width="150" height="75" rx="4" fill="#fffaf0" stroke="#c5b494" />
+            <path d="M 0 40 L 170 40 L 160 15 L 10 15 Z" fill="#4a7c59" />
+            <text x="85" y="32" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">سبزی و زیتون</text>
+            <circle cx="48" cy="85" r="14" fill="#529463" />
+            <circle cx="85" cy="85" r="14" fill="#3d7558" />
+            <circle cx="122" cy="85" r="14" fill="#6ea877" />
+          </g>
+
+          <!-- غرفه وسط: آووکادوی محلی مازندران -->
+          <g transform="translate(290, 72)">
+            <rect x="10" y="42" width="200" height="86" rx="6" fill="#fffdf7" stroke="#bfa36f" stroke-width="2" />
+            <path d="M 0 44 L 220 44 L 208 12 L 12 12 Z" fill="#c86d51" />
+            <text x="110" y="33" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">🥑 آووکادوی تازه عباس‌آباد</text>
+            <!-- جعبه چوبی آووکادوها -->
+            <rect x="28" y="75" width="164" height="38" rx="4" fill="#d9b98b" stroke="#9e7b4f" />
+            <ellipse cx="58" cy="82" rx="10" ry="13" fill="#2d5a43" />
+            <ellipse cx="86" cy="82" rx="10" ry="13" fill="#3c6e47" />
+            <ellipse cx="114" cy="82" rx="10" ry="13" fill="#264d39" />
+            <ellipse cx="142" cy="82" rx="10" ry="13" fill="#3c6e47" />
+            <ellipse cx="168" cy="82" rx="10" ry="13" fill="#2d5a43" />
+          </g>
+
+          <!-- غرفه راست: بادبادک و نان محلی -->
+          <g transform="translate(575, 85)">
+            <rect x="10" y="38" width="150" height="75" rx="4" fill="#fffaf0" stroke="#c5b494" />
+            <path d="M 0 40 L 170 40 L 160 15 L 10 15 Z" fill="#2a7f8e" />
+            <text x="85" y="32" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">نان محلی و بادبادک</text>
+            <circle cx="58" cy="84" r="15" fill="#e6be8a" stroke="#b88d56" />
+            <polygon points="118,64 134,82 118,100 102,82" fill="#f59e0b" />
+          </g>
+        </svg>
+      `;
+    }
+
+    /* =========================================================================
+       ۴. رندر صحنه‌های بازی (۵ فصل کامل + صفحه شروع)
+       ========================================================================= */
+
+    function render() {
+      updateHUD();
+      const container = document.getElementById('gameContainer');
+      container.classList.remove('scene-enter');
+      void container.offsetWidth; // ریست انیمیشن
+      container.classList.add('scene-enter');
+
+      if (state.chapter === 'start') renderStart(container);
+      else if (state.chapter === 'tehran') renderTehran(container);
+      else if (state.chapter === 'road') renderRoadGame(container);
+      else if (state.chapter === 'pitstop') renderPitstop(container);
+      else if (state.chapter === 'villas') renderVillas(container);
+      else if (state.chapter === 'market') renderMarket(container);
+      else if (state.chapter === 'ending') renderEnding(container);
+    }
+
+    // --- صفحه شروع ---
+    function renderStart(el) {
+      el.innerHTML = `
+        <div class="relative">
+          ${svgStartBanner()}
+        </div>
+        <div class="p-6 sm:p-8 text-center">
+          <span class="inline-block bg-emerald-100 text-forest text-xs font-bold px-3 py-1 rounded-full mb-3">
+            یک بازی روایتی و آرامش‌بخش ایرانی
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-forest mb-3">
+            سفر پنجشنبه به عباس‌آباد
+          </h2>
+          <p class="text-sm sm:text-base text-gray-700 leading-relaxed max-w-2xl mx-auto mb-6">
+            صبح پنجشنبه در <strong>تهران</strong> است. <strong>لیلا</strong> و همسرش مثل هر هفته قصد دارند با
+            <strong>تویوتا کرولای مدل ۲۰۱۲ بژ طلایی</strong> راهی ویلای خود در <strong>عباس‌آباد مازندران</strong> شوند.
+            امروز دوست صمیمی لیلا، <strong>پریسا</strong>، هم همراهشان است تا در کنار برادر لیلا (<strong>محسن</strong>)،
+            همسرش <strong>شادی</strong> و دختر پنج‌ساله‌شان <strong>نیروانا</strong> به <strong>پنجشنبه‌بازار محلی عباس‌آباد</strong> بروند و آووکادوی تازه بخرند!
+          </p>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-w-2xl mx-auto mb-7 text-xs">
+            <div class="bg-paper p-2.5 rounded-2xl border border-[#e6dcc8]">🚗 تویوتا کرولا ۲۰۱۲ بژ طلایی</div>
+            <div class="bg-paper p-2.5 rounded-2xl border border-[#e6dcc8]">🛣️ رانندگی در جاده چالوس</div>
+            <div class="bg-paper p-2.5 rounded-2xl border border-[#e6dcc8]">🏡 ویلاهای عباس‌آباد</div>
+            <div class="bg-paper p-2.5 rounded-2xl border border-[#e6dcc8]">🥑 خرید آووکادو در بازار</div>
+          </div>
+
+          <button onclick="startGame()" class="btn-primary px-8 py-3.5 rounded-2xl font-bold text-base inline-flex items-center gap-2">
+            <span>شروع سفر پنجشنبه</span>
+            <span>←</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function startGame() {
+      SoundFX.chime();
+      state.chapter = 'tehran';
+      state.stepIndex = 0;
+      render();
+    }
+
+    // --- فصل ۱: صبح پنجشنبه در تهران (بستن صندوق عقب کرولا) ---
+    function renderTehran(el) {
+      const pickedCount = state.packedIds.length;
+      el.innerHTML = `
+        <div>${svgTehranMorning()}</div>
+        <div class="p-5 sm:p-7">
+          <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+            <span class="text-xs font-bold text-caspian bg-cyan-50 px-3 py-1 rounded-full border border-cyan-100">فصل ۱ • تهران</span>
+            <span class="text-xs font-semibold text-gray-500">وسایل انتخاب‌شده: ${toPersianDigits(pickedCount)} از ۳</span>
+          </div>
+
+          <h2 class="text-xl sm:text-2xl font-extrabold text-forest mb-2">صبح پنجشنبه کنار کرولای بژ طلایی</h2>
+          <p class="text-sm sm:text-base text-gray-700 leading-relaxed mb-4">
+            هوای صبح تهران خنک و دلپذیر است. لیلا صندوق عقب <strong>تویوتا کرولای ۲۰۱۲ بژ طلایی</strong> را باز کرده،
+            همسرش در حال چک کردن مسیر جاده چالوس است و <strong>پریسا</strong> با لبخند و یک ساک دستی از راه می‌رسد.
+            پیش از حرکت به سمت مازندران، <strong>۳ وسیله</strong> برای گذاشتن در صندوق عقب انتخاب کنید:
+          </p>
+
+          <div id="tehranReaction" class="hidden mb-4 p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200 text-sm text-amber-950 leading-relaxed"></div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+            ${PACK_ITEMS.map(item => {
+              const isPicked = state.packedIds.includes(item.id);
+              return `
+                <button onclick="pickPackItem('${item.id}')" ${isPicked || pickedCount >= 3 ? 'disabled' : ''}
+                  class="btn-choice p-3.5 rounded-2xl flex items-start gap-3 ${isPicked ? 'bg-emerald-50 border-emerald-400 opacity-90' : ''}">
+                  <span class="text-2xl shrink-0">${item.icon}</span>
+                  <div class="flex-1">
+                    <div class="font-bold text-sm text-forest flex items-center justify-between">
+                      <span>${item.name}</span>
+                      ${isPicked ? '<span class="text-xs text-emerald-600">✓ در صندوق عقب</span>' : ''}
+                    </div>
+                    <p class="text-xs text-gray-600 mt-0.5">${item.desc}</p>
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="flex justify-end">
+            <button onclick="goToRoad()" ${pickedCount < 3 ? 'disabled' : ''}
+              class="btn-primary px-6 py-3 rounded-2xl font-bold text-sm sm:text-base inline-flex items-center gap-2">
+              <span>روشن کردن کرولا و حرکت به سمت مازندران</span>
+              <span>🚗</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function pickPackItem(id) {
+      if (state.packedIds.length >= 3 || state.packedIds.includes(id)) return;
+      const item = PACK_ITEMS.find(i => i.id === id);
+      if (!item) return;
+      SoundFX.click();
+      state.packedIds.push(id);
+      addInventory(item.icon, item.name);
+      addJoy(item.joy);
+      render();
+      const reactBox = document.getElementById('tehranReaction');
+      if (reactBox) {
+        reactBox.textContent = item.reaction;
+        reactBox.classList.remove('hidden');
+      }
+      if (state.packedIds.length === 3) {
+        SoundFX.horn();
+        showToast('صندوق عقب کرولا آماده است! بزن بریم شمال', '🚗');
+      }
+    }
+
+    function goToRoad() {
+      SoundFX.horn();
+      state.chapter = 'road';
+      state.stepIndex = 1;
+      render();
+    }
+
+    // --- فصل ۲: مینی‌گیم رانندگی در جاده چالوس ---
+    let roadAnimId = null;
+    let roadKeyHandlerDown = null;
+    let roadKeyHandlerUp = null;
+
+    function stopRoadGame() {
+      if (roadAnimId) cancelAnimationFrame(roadAnimId);
+      roadAnimId = null;
+      if (roadKeyHandlerDown) window.removeEventListener('keydown', roadKeyHandlerDown);
+      if (roadKeyHandlerUp) window.removeEventListener('keyup', roadKeyHandlerUp);
+    }
+
+    function renderRoadGame(el) {
+      stopRoadGame();
+      el.innerHTML = `
+        <div class="p-4 sm:p-6">
+          <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+            <span class="text-xs font-bold text-forest bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">فصل ۲ • جاده چالوس به سمت مازندران</span>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold bg-paper px-3 py-1 rounded-full border border-[#e6dcc8]">
+                خاطره‌های مسیر: <span id="roadScoreText" class="text-forest">۰</span> از ۵
+              </span>
+              <button onclick="skipRoadGame()" class="text-xs text-gray-500 hover:text-forest underline px-2 py-1">
+                ادامه مستقیم به عباس‌آباد
+              </button>
+            </div>
+          </div>
+
+          <h2 class="text-lg sm:text-xl font-extrabold text-forest mb-1">رانندگی با کرولای بژ طلایی در جاده چالوس</h2>
+          <p class="text-xs sm:text-sm text-gray-600 mb-3">
+            با کلیدهای جهت‌نما (چپ و راست) یا دکمه‌های پایین صفحه، تویوتا کرولا را هدایت کنید و ۵ نشانه خوش‌سفری (چای، آش، موزیک، نسیم شمال، عکس یادگاری) را جمع کنید.
+          </p>
+
+          <!-- بوم بازی رانندگی -->
+          <div class="relative w-full h-[300px] sm:h-[340px] bg-[#3f6e4e] rounded-2xl overflow-hidden border-2 border-[#d6c294] shadow-inner">
+            <canvas id="roadCanvas"></canvas>
+          </div>
+
+          <!-- دکمه‌های کنترل لمسی برای موبایل و دسکتاپ -->
+          <div class="mt-4 flex items-center justify-center gap-4">
+            <button id="btnRight" class="btn-secondary px-7 py-3 rounded-2xl font-bold text-base select-none active:scale-95">
+              به راست ➔
+            </button>
+            <button id="btnLeft" class="btn-secondary px-7 py-3 rounded-2xl font-bold text-base select-none active:scale-95">
+              ⬅ به چپ
+            </button>
+          </div>
+        </div>
+      `;
+
+      initRoadCanvas();
+    }
+
+    function skipRoadGame() {
+      stopRoadGame();
+      SoundFX.click();
+      state.roadSkipped = true;
+      state.chapter = 'pitstop';
+      render();
+    }
+
+    function initRoadCanvas() {
+      const canvas = document.getElementById('roadCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      function resize() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+      }
+      resize();
+
+      const car = { x: canvas.width / 2, y: canvas.height - 62, w: 38, h: 66, speed: 5.2 };
+      const keys = { left: false, right: false };
+      let roadOffset = 0;
+      let collected = 0;
+      let spawnTimer = 0;
+      const collectibles = [];
+      const obstacles = [];
+      const icons = ['☕', '🥣', '🎵', '🌲', '📸'];
+
+      roadKeyHandlerDown = (e) => {
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
+      };
+      roadKeyHandlerUp = (e) => {
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+      };
+      window.addEventListener('keydown', roadKeyHandlerDown);
+      window.addEventListener('keyup', roadKeyHandlerUp);
+
+      const bindBtn = (id, dir) => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        const start = (e) => { e.preventDefault(); keys[dir] = true; };
+        const end = (e) => { e.preventDefault(); keys[dir] = false; };
+        btn.addEventListener('mousedown', start);
+        btn.addEventListener('mouseup', end);
+        btn.addEventListener('mouseleave', end);
+        btn.addEventListener('touchstart', start, { passive: false });
+        btn.addEventListener('touchend', end);
+      };
+      bindBtn('btnLeft', 'left');
+      bindBtn('btnRight', 'right');
+
+      function loop() {
+        const W = canvas.width;
+        const H = canvas.height;
+        const roadW = Math.min(260, W * 0.62);
+        const roadLeft = (W - roadW) / 2;
+        const roadRight = roadLeft + roadW;
+
+        // حرکت خودرو
+        if (keys.left) car.x -= car.speed;
+        if (keys.right) car.x += car.speed;
+        car.x = Math.max(roadLeft + car.w / 2 + 6, Math.min(roadRight - car.w / 2 - 6, car.x));
+
+        // پس‌زمینه جنگل و رودخانه چالوس
+        ctx.fillStyle = '#477a58';
+        ctx.fillRect(0, 0, W, H);
+
+        // رودخانه کنار جاده
+        ctx.fillStyle = '#4fa1b0';
+        ctx.fillRect(0, 0, Math.max(18, roadLeft * 0.45), H);
+
+        // جاده آسفالت
+        ctx.fillStyle = '#535c58';
+        ctx.fillRect(roadLeft, 0, roadW, H);
+
+        // خط‌کشی کنار جاده
+        ctx.fillStyle = '#e8dec6';
+        ctx.fillRect(roadLeft + 4, 0, 3, H);
+        ctx.fillRect(roadRight - 7, 0, 3, H);
+
+        // خط‌چین وسط جاده
+        roadOffset = (roadOffset + 4.5) % 40;
+        ctx.strokeStyle = '#f5e6be';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([20, 20]);
+        ctx.lineDashOffset = -roadOffset;
+        ctx.beginPath();
+        ctx.moveTo(W / 2, 0);
+        ctx.lineTo(W / 2, H);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // درختان متحرک کنار جاده
+        for (let i = -1; i < 6; i++) {
+          const ty = ((i * 70 + roadOffset * 1.75) % (H + 70)) - 30;
+          ctx.fillStyle = '#2d5a43';
+          ctx.beginPath();
+          ctx.arc(roadRight + 24, ty, 15, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // تولید آیتم‌ها و موانع ملایم
+        spawnTimer++;
+        if (spawnTimer % 58 === 0) {
+          const laneX = roadLeft + 28 + Math.random() * (roadW - 56);
+          if (Math.random() < 0.68) {
+            collectibles.push({ x: laneX, y: -20, icon: icons[Math.floor(Math.random() * icons.length)] });
+          } else {
+            obstacles.push({ x: laneX, y: -24 });
+          }
+        }
+
+        // رسم و بررسی برخورد آیتم‌های خوش‌سفری
+        ctx.font = '24px Vazirmatn, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        for (let i = collectibles.length - 1; i >= 0; i--) {
+          const c = collectibles[i];
+          c.y += 3.3;
+          ctx.fillStyle = 'rgba(255,253,245,0.92)';
+          ctx.beginPath();
+          ctx.arc(c.x, c.y, 18, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillText(c.icon, c.x, c.y + 1);
+
+          if (Math.hypot(c.x - car.x, c.y - car.y) < 34) {
+            collectibles.splice(i, 1);
+            collected++;
+            state.roadScore = collected;
+            SoundFX.chime();
+            const scoreEl = document.getElementById('roadScoreText');
+            if (scoreEl) scoreEl.textContent = toPersianDigits(collected);
+            if (collected >= 5) {
+              stopRoadGame();
+              addJoy(10);
+              showToast('آفرین! با خیال راحت از جاده چالوس گذشتید', '🌲');
+              state.chapter = 'pitstop';
+              render();
+              return;
+            }
+          } else if (c.y > H + 30) {
+            collectibles.splice(i, 1);
+          }
+        }
+
+        // رسم و بررسی برخورد موانع (مخروط جاده‌ای)
+        for (let i = obstacles.length - 1; i >= 0; i--) {
+          const o = obstacles[i];
+          o.y += 3.6;
+          ctx.fillText('🚧', o.x, o.y);
+          if (Math.hypot(o.x - car.x, o.y - car.y) < 30) {
+            obstacles.splice(i, 1);
+            SoundFX.oops();
+            showToast('آرام‌تر! پیچ جاده چالوس بود', '⚠️');
+          } else if (o.y > H + 30) {
+            obstacles.splice(i, 1);
+          }
+        }
+
+        // رسم تویوتا کرولای ۲۰۱۲ بژ طلایی از نمای بالا
+        ctx.save();
+        ctx.translate(car.x, car.y);
+        // سایه
+        ctx.fillStyle = 'rgba(0,0,0,0.22)';
+        ctx.beginPath();
+        ctx.roundRect(-car.w / 2 + 3, -car.h / 2 + 4, car.w, car.h, 10);
+        ctx.fill();
+        // بدنه بژ طلایی
+        ctx.fillStyle = '#d6c294';
+        ctx.strokeStyle = '#8c7449';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(-car.w / 2, -car.h / 2, car.w, car.h, 10);
+        ctx.fill();
+        ctx.stroke();
+        // شیشه جلو و عقب
+        ctx.fillStyle = '#5e8791';
+        ctx.beginPath();
+        ctx.roundRect(-car.w / 2 + 5, -car.h / 2 + 12, car.w - 10, 14, 4);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.roundRect(-car.w / 2 + 6, car.h / 2 - 18, car.w - 12, 10, 3);
+        ctx.fill();
+        // چراغ‌های جلو
+        ctx.fillStyle = '#fff7d6';
+        ctx.fillRect(-car.w / 2 + 4, -car.h / 2 + 1, 7, 4);
+        ctx.fillRect(car.w / 2 - 11, -car.h / 2 + 1, 7, 4);
+        ctx.restore();
+
+        roadAnimId = requestAnimationFrame(loop);
+      }
+
+      roadAnimId = requestAnimationFrame(loop);
+    }
+
+    // --- توقف کوتاه در جاده (کندوان و تماس با محسن، شادی و نیروانا) ---
+    function renderPitstop(el) {
+      el.innerHTML = `
+        <div class="p-6 sm:p-8">
+          <span class="text-xs font-bold text-amber-800 bg-amber-50 px-3 py-1 rounded-full border border-amber-200">
+            توقف کوتاه در مسیر کندوان
+          </span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-forest mt-3 mb-2">
+            بوی آش رشته و زنگ تلفن از عباس‌آباد!
+          </h2>
+          <p class="text-sm sm:text-base text-gray-700 leading-relaxed mb-4">
+            از تونل کندوان که رد می‌شوید، هوای خنک و مه‌آلود مازندران به صورتتان می‌خورد. گوشی لیلا روی بلندگوی کرولا زنگ می‌خورد؛
+            <strong>محسن</strong> و <strong>شادی</strong> از عباس‌آباد تماس گرفته‌اند! وسط مکالمه، صدای شیرین
+            <strong>نیروانای ۵ ساله</strong> می‌آید:
+          </p>
+
+          <div class="bg-paper border-r-4 border-terracotta p-4 rounded-2xl mb-5 text-sm sm:text-base text-gray-800 italic">
+            «عمه لیلا! کی می‌رسین؟ من و مامان شادی منتظریم با هم بریم پنجشنبه‌بازار آووکادو بخریم!»
+          </div>
+
+          <p class="text-sm font-semibold text-forest mb-3">چطور مسیر را ادامه می‌دهید؟</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button onclick="choosePitstop('ash')" class="btn-choice p-4 rounded-2xl">
+              <div class="font-bold text-forest mb-1">🥣 توقف ده دقیقه‌ای برای آش رشته داغ</div>
+              <p class="text-xs text-gray-600">پریسا و همسر لیلا هوس آش رشته کرده‌اند؛ یک کاسه داغ می‌خورید و راه می‌افتید.</p>
+            </button>
+            <button onclick="choosePitstop('direct')" class="btn-choice p-4 rounded-2xl">
+              <div class="font-bold text-forest mb-1">🚗 حرکت مستقیم تا نیروانا منتظر نماند</div>
+              <p class="text-xs text-gray-600">به نیروانا قول می‌دهید خیلی زود برسید و مستقیم به سمت عباس‌آباد می‌رانید.</p>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function choosePitstop(choice) {
+      SoundFX.chime();
+      state.pitstopChoice = choice;
+      if (choice === 'ash') {
+        addInventory('🥣', 'خاطره آش رشته کندوان');
+        addJoy(6);
+      } else {
+        addJoy(8);
+      }
+      state.chapter = 'villas';
+      state.stepIndex = 2;
+      state.villaStep = 0;
+      render();
+    }
+
+    // --- فصل ۳: عباس‌آباد — ویلای لیلا و ویلای محسن و شادی ---
+    function renderVillas(el) {
+      const isMohsen = state.villaStep === 1;
+      const hasNirvanaBook = state.packedIds.includes('nirvana_book');
+
+      el.innerHTML = `
+        <div>${svgAbbasabadVillas(isMohsen)}</div>
+        <div class="p-5 sm:p-7">
+          <span class="text-xs font-bold text-forest bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+            فصل ۳ • عباس‌آباد، استان مازندران
+          </span>
+
+          ${!isMohsen ? `
+            <h2 class="text-xl sm:text-2xl font-extrabold text-forest mt-3 mb-2">
+              رسیدن به ویلای لیلا و همسرش در عباس‌آباد
+            </h2>
+            <p class="text-sm sm:text-base text-gray-700 leading-relaxed mb-5">
+              بوی بهارنارنج و نم باران شمال همه‌جا را پر کرده است. تویوتا کرولای بژ طلایی را در حیاط سرسبز
+              <strong>ویلای لیلا</strong> پارک می‌کنید. وسایل را داخل می‌گذارید و روی بالکن چوبی با <strong>پریسا</strong>
+              و همسر لیلا یک استکان چای شمالی تازه دم می‌نوشید. حالا وقتش است که به ویلای برادر لیلا،
+              <strong>محسن و شادی</strong>، سر بزنید تا دسته‌جمعی به پنجشنبه‌بازار بروید.
+            </p>
+            <button onclick="goToMohsenVilla()" class="btn-primary px-6 py-3 rounded-2xl font-bold text-sm sm:text-base inline-flex items-center gap-2">
+              <span>رفتن به ویلای محسن و شادی</span>
+              <span>🏡</span>
+            </button>
+          ` : `
+            <h2 class="text-xl sm:text-2xl font-extrabold text-forest mt-3 mb-2">
+              دورهمی گرم در ویلای محسن، شادی و نیروانا
+            </h2>
+            <p class="text-sm sm:text-base text-gray-700 leading-relaxed mb-4">
+              به محض اینکه در حیاط ویلای <strong>محسن</strong> و <strong>شادی</strong> باز می‌شود،
+              <strong>نیروانای ۵ ساله</strong> دوان‌دوان به بغل عمه لیلا می‌پرد! شادی با چای و کلوچه محلی استقبال می‌کند
+              و محسن می‌گوید: «پنجشنبه‌بازار عباس‌آباد الان شلوغ و باحاله، بهترین آووکادوها هم زود تموم می‌شن!»
+            </p>
+
+            ${hasNirvanaBook && !state.nirvanaGifted ? `
+              <div class="bg-amber-50 border border-amber-200 p-4 rounded-2xl mb-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <div class="text-sm text-amber-950">
+                  🎨 یادتان هست از تهران <strong>دفتر نقاشی و مدادرنگی</strong> برای نیروانا آوردید؟
+                </div>
+                <button onclick="giveNirvanaGift()" class="btn-secondary px-4 py-2 rounded-xl text-xs font-bold shrink-0">
+                  تقدیم هدیه به نیروانا ✨
+                </button>
+              </div>
+            ` : ''}
+
+            ${state.nirvanaGifted ? `
+              <div class="bg-emerald-50 border border-emerald-200 p-3.5 rounded-2xl mb-5 text-sm text-emerald-900">
+                💛 نیروانا با ذوق دفتر نقاشی را بغل می‌کند و می‌گوید: «مرسی عمه لیلا! بعد از بازار نقاشی آووکادو می‌کشم!»
+              </div>
+            ` : ''}
+
+            <button onclick="goToMarket()" class="btn-primary px-6 py-3 rounded-2xl font-bold text-sm sm:text-base inline-flex items-center gap-2">
+              <span>حرکت دسته‌جمعی به پنجشنبه‌بازار عباس‌آباد</span>
+              <span>🥑</span>
+            </button>
+          `}
+        </div>
+      `;
+    }
+
+    function goToMohsenVilla() {
+      SoundFX.chime();
+      state.villaStep = 1;
+      addJoy(5);
+      render();
+    }
+
+    function giveNirvanaGift() {
+      SoundFX.chime();
+      state.nirvanaGifted = true;
+      addJoy(10);
+      showToast('نیروانا خیلی خوشحال شد!', '🎨');
+      render();
+    }
+
+    function goToMarket() {
+      SoundFX.chime();
+      state.chapter = 'market';
+      state.stepIndex = 3;
+      render();
+    }
+
+    // --- فصل ۴: پنجشنبه‌بازار محلی عباس‌آباد + مینی‌گیم انتخاب آووکادو ---
+    const AVOCADOS = [
+      { id: 1, ripe: true, label: 'آووکادوی ۱', clue: 'پوست سبز تیره، زیر انگشت کمی نرم و انعطاف‌پذیر، ساقه سالم و سبز.', color: '#2d5a43' },
+      { id: 2, ripe: false, label: 'آووکادوی ۲', clue: 'پوست سبز روشن و براق، کاملاً سفت مثل سنگ! هنوز نارس است.', color: '#6ba353' },
+      { id: 3, ripe: true, label: 'آووکادوی ۳', clue: 'رنگ سبز متمایل به تیره، بافت یکدست و لطیف؛ دقیقاً رسیده برای امروز!', color: '#274d39' },
+      { id: 4, ripe: false, label: 'آووکادوی ۴', clue: 'بیش از حد نرم و کمی له‌شده، پوستش فرورفتگی دارد.', color: '#4a3f2f' },
+      { id: 5, ripe: true, label: 'آووکادوی ۵', clue: 'وزن مناسب، پوست سالم و سبز تیره، کمی نرم زیر دست؛ عالی و تازه!', color: '#315e45' },
+      { id: 6, ripe: false, label: 'آووکادوی ۶', clue: 'خیلی سفت و کوچک، حداقل یک هفته دیگر می‌خواهد تا برسد.', color: '#7ab05d' }
+    ];
+
+    let activeStall = null; // null, 'herbs', 'toys', 'bread', 'avocado'
+    let inspectedAvocado = null;
+
+    function renderMarket(el) {
+      const doneAvocado = state.avocadosPicked.length >= 3;
+
+      el.innerHTML = `
+        <div>${svgThursdayMarket()}</div>
+        <div class="p-5 sm:p-7">
+          <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+            <span class="text-xs font-bold text-terracotta bg-orange-50 px-3 py-1 rounded-full border border-orange-200">
+              فصل ۴ • پنجشنبه‌بازار محلی عباس‌آباد
+            </span>
+            <span class="text-xs font-bold text-forest">
+              آووکادوهای رسیده انتخاب‌شده: ${toPersianDigits(state.avocadosPicked.length)} از ۳
+            </span>
+          </div>
+
+          <h2 class="text-xl sm:text-2xl font-extrabold text-forest mb-2">گشت‌وگذار در پنجشنبه‌بازار و خرید آووکادو</h2>
+          <p class="text-sm text-gray-700 leading-relaxed mb-5">
+            همه همراه هم (لیلا، همسرش، پریسا، محسن، شادی و نیروانا) وارد بازار رنگارنگ پنجشنبه عباس‌آباد شده‌اید.
+            می‌توانید به غرفه‌های مختلف سر بزنید و حتماً از <strong>غرفه آووکادوی محلی</strong>، سه عدد آووکادوی رسیده انتخاب کنید:
+          </p>
+
+          <!-- نقشه ۴ غرفه بازار -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-5">
+            <button onclick="openStall('herbs')" class="p-3 rounded-2xl border text-center transition ${activeStall === 'herbs' ? 'bg-emerald-50 border-forest ring-2 ring-forest/20' : 'bg-white border-[#e6dcc8] hover:bg-paper'}">
+              <div class="text-2xl mb-1">🌿</div>
+              <div class="text-xs font-bold text-forest">سبزی و زیتون</div>
+              <div class="text-[10px] text-gray-500 mt-0.5">${state.visitedStalls.herbs ? '✓ سر زدید' : 'با پریسا'}</div>
+            </button>
+
+            <button onclick="openStall('toys')" class="p-3 rounded-2xl border text-center transition ${activeStall === 'toys' ? 'bg-amber-50 border-amber-500 ring-2 ring-amber-200' : 'bg-white border-[#e6dcc8] hover:bg-paper'}">
+              <div class="text-2xl mb-1">🪁</div>
+              <div class="text-xs font-bold text-forest">بادبادک و اسباب‌بازی</div>
+              <div class="text-[10px] text-gray-500 mt-0.5">${state.visitedStalls.toys ? '✓ سر زدید' : 'برای نیروانا'}</div>
+            </button>
+
+            <button onclick="openStall('bread')" class="p-3 rounded-2xl border text-center transition ${activeStall === 'bread' ? 'bg-orange-50 border-terracotta ring-2 ring-orange-200' : 'bg-white border-[#e6dcc8] hover:bg-paper'}">
+              <div class="text-2xl mb-1">🫓</div>
+              <div class="text-xs font-bold text-forest">نان محلی و رب انار</div>
+              <div class="text-[10px] text-gray-500 mt-0.5">${state.visitedStalls.bread ? '✓ سر زدید' : 'با شادی و محسن'}</div>
+            </button>
+
+            <button onclick="openStall('avocado')" class="p-3 rounded-2xl border text-center transition ${activeStall === 'avocado' ? 'bg-emerald-100 border-forest ring-2 ring-forest/30' : 'bg-emerald-50/70 border-emerald-300 hover:bg-emerald-50'}">
+              <div class="text-2xl mb-1">🥑</div>
+              <div class="text-xs font-extrabold text-forest">غرفه آووکادو</div>
+              <div class="text-[10px] text-emerald-700 font-semibold mt-0.5">${doneAvocado ? '✓ تکمیل شد' : 'هدف اصلی سفر'}</div>
+            </button>
+          </div>
+
+          <!-- پنل تعاملی غرفه انتخاب‌شده -->
+          <div id="stallPanel" class="bg-paper rounded-2xl p-4 sm:p-5 border border-[#e6dcc8] mb-6">
+            ${renderStallContent()}
+          </div>
+
+          <div class="flex justify-end">
+            <button onclick="goToEnding()" ${!doneAvocado ? 'disabled' : ''}
+              class="btn-primary px-6 py-3 rounded-2xl font-bold text-sm sm:text-base inline-flex items-center gap-2">
+              <span>بازگشت به حیاط ویلا با سبد آووکادو</span>
+              <span>🏡</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStallContent() {
+      if (!activeStall) {
+        return `<p class="text-sm text-gray-600 text-center py-4">روی یکی از ۴ غرفه بالا کلیک کنید تا خرید و گشت‌وگذار در پنجشنبه‌بازار شروع شود.</p>`;
+      }
+      if (activeStall === 'herbs') {
+        return `
+          <div class="flex items-start gap-3">
+            <span class="text-3xl">🌿</span>
+            <div>
+              <h3 class="font-bold text-forest mb-1">غرفه سبزی محلی و زیتون پرورده</h3>
+              <p class="text-sm text-gray-700 leading-relaxed">
+                <strong>پریسا</strong> با فروشنده محلی گرم صحبت می‌شود و یک ظرف زیتون پرورده خانگی و سبزی معطر شمالی می‌خرد.
+                عطر چوچاق و نعناع کوهی هوش از سرتان می‌برد!
+              </p>
+            </div>
+          </div>
+        `;
+      }
+      if (activeStall === 'toys') {
+        return `
+          <div class="flex items-start gap-3">
+            <span class="text-3xl">🪁</span>
+            <div>
+              <h3 class="font-bold text-forest mb-1">غرفه بادبادک و فرفره‌های رنگی</h3>
+              <p class="text-sm text-gray-700 leading-relaxed">
+                چشم <strong>نیروانای ۵ ساله</strong> به یک فرفره رنگی می‌افتد. لیلا و همسرش فرفره را برایش می‌خرند و نیروانا
+                با خنده آن را در نسیم عباس‌آباد می‌چرخاند!
+              </p>
+            </div>
+          </div>
+        `;
+      }
+      if (activeStall === 'bread') {
+        return `
+          <div class="flex items-start gap-3">
+            <span class="text-3xl">🫓</span>
+            <div>
+              <h3 class="font-bold text-forest mb-1">غرفه نان محلی داغ و رب انار</h3>
+              <p class="text-sm text-gray-700 leading-relaxed">
+                <strong>شادی</strong> و <strong>محسن</strong> نان محلی تازه می‌گیرند. شادی می‌گوید:
+                «این نان داغ با آووکادویی که الان می‌خریم بهترین عصرانه ویلا می‌شه!»
+              </p>
+            </div>
+          </div>
+        `;
+      }
+      if (activeStall === 'avocado') {
+        return `
+          <div>
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+              <h3 class="font-extrabold text-forest">🥑 مینی‌گیم انتخاب آووکادوی رسیده مازندران</h3>
+              <span class="text-xs text-gray-600">روی هر آووکادو بزنید تا لمس و بررسی شود</span>
+            </div>
+
+            <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5 mb-4">
+              ${AVOCADOS.map(av => {
+                const picked = state.avocadosPicked.includes(av.id);
+                const selected = inspectedAvocado && inspectedAvocado.id === av.id;
+                return `
+                  <button onclick="inspectAvocado(${av.id})"
+                    class="p-2.5 rounded-2xl border flex flex-col items-center justify-center transition ${
+                      picked ? 'bg-emerald-100 border-emerald-500' : selected ? 'bg-white border-forest ring-2 ring-forest/20' : 'bg-white border-[#e6dcc8] hover:bg-amber-50/40'
+                    }">
+                    <svg viewBox="0 0 40 50" class="w-9 h-11 mb-1">
+                      <ellipse cx="20" cy="28" rx="14" ry="18" fill="${av.color}" />
+                      <ellipse cx="16" cy="22" rx="4" ry="7" fill="#ffffff" opacity="0.16" />
+                      <rect x="18" y="6" width="4" height="5" rx="1.5" fill="#6b4a36" />
+                    </svg>
+                    <span class="text-[11px] font-bold text-forest">${av.label}</span>
+                    ${picked ? '<span class="text-[10px] text-emerald-700 font-bold">✓ در سبد</span>' : ''}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            ${inspectedAvocado ? `
+              <div class="bg-white p-3.5 rounded-xl border border-[#e6dcc8] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <div class="text-xs sm:text-sm text-gray-800">
+                  <strong class="text-forest">${inspectedAvocado.label}:</strong> ${inspectedAvocado.clue}
+                </div>
+                ${!state.avocadosPicked.includes(inspectedAvocado.id) && state.avocadosPicked.length < 3 ? `
+                  <button onclick="pickAvocado(${inspectedAvocado.id})" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold shrink-0">
+                    بذار تو سبد خرید 🧺
+                  </button>
+                ` : ''}
+              </div>
+            ` : '<p class="text-xs text-gray-500 text-center">یکی از ۶ آووکادوی داخل جعبه را لمس کنید تا وضعیت رسیدگی آن را ببینید.</p>'}
+          </div>
+        `;
+      }
+      return '';
+    }
+
+    function openStall(stall) {
+      SoundFX.click();
+      activeStall = stall;
+      if (!state.visitedStalls[stall]) {
+        state.visitedStalls[stall] = true;
+        if (stall === 'herbs') { addInventory('🌿', 'زیتون پرورده و سبزی محلی'); addJoy(5); }
+        if (stall === 'toys') { addInventory('🪁', 'فرفره رنگی برای نیروانا'); addJoy(7); }
+        if (stall === 'bread') { addInventory('🫓', 'نان محلی داغ'); addJoy(5); }
+      }
+      render();
+    }
+
+    function inspectAvocado(id) {
+      SoundFX.click();
+      inspectedAvocado = AVOCADOS.find(a => a.id === id);
+      render();
+    }
+
+    function pickAvocado(id) {
+      const av = AVOCADOS.find(a => a.id === id);
+      if (!av || state.avocadosPicked.includes(id)) return;
+
+      if (av.ripe) {
+        SoundFX.chime();
+        state.avocadosPicked.push(id);
+        addJoy(6);
+        showToast('انتخاب عالی! این آووکادو کاملاً رسیده و خوش‌طعم است', '🥑');
+        if (state.avocadosPicked.length === 3) {
+          addInventory('🥑', '۳ آووکادوی رسیده عباس‌آباد');
+          showToast('سبد آووکادو تکمیل شد! وقت برگشتن به ویلاست', '✨');
+        }
+      } else {
+        SoundFX.oops();
+        state.avocadoMistakes++;
+        showToast('این یکی مناسب امروز نیست؛ یک آووکادوی رسیده‌تر انتخاب کنید!', '🤔');
+      }
+      render();
+    }
+
+    function goToEnding() {
+      SoundFX.chime();
+      state.chapter = 'ending';
+      state.stepIndex = 4;
+      render();
+    }
+
+    // --- فصل ۵: پایان شیرین در حیاط ویلا و کارت خاطره سفر ---
+    function renderEnding(el) {
+      el.innerHTML = `
+        <div class="bg-gradient-to-b from-amber-50 via-cream to-emerald-50/40 p-6 sm:p-8">
+          <div class="text-center mb-6">
+            <span class="inline-block bg-emerald-100 text-forest text-xs font-bold px-3.5 py-1 rounded-full mb-2">
+              فصل ۵ • عصر پنجشنبه در حیاط ویلا
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-forest mb-2">
+              پایان شیرین سفر در عباس‌آباد 🌿🥑
+            </h2>
+            <p class="text-sm sm:text-base text-gray-700 leading-relaxed max-w-2xl mx-auto">
+              با سبدی پر از <strong>آووکادوهای تازه و رسیده</strong> به حیاط سرسبز ویلا برمی‌گردید.
+              <strong>لیلا</strong>، <strong>همسرش</strong>، <strong>پریسا</strong>، <strong>محسن</strong>، <strong>شادی</strong>
+              و <strong>نیروانای ۵ ساله</strong> دور میز چوبی زیر درختان پرتقال می‌نشینند؛ چای شمالی می‌نوشند،
+              عصرانه آووکادو و نان محلی می‌خورند و تویوتا کرولای ۲۰۱۲ بژ طلایی با آرامش در گوشه حیاط استراحت می‌کند.
+            </p>
+          </div>
+
+          <!-- کارت خاطره سفر پنجشنبه -->
+          <div class="max-w-xl mx-auto bg-white rounded-3xl p-5 sm:p-6 border-2 border-[#d6c294] shadow-lg mb-7">
+            <div class="flex items-center justify-between border-b border-[#efe7d8] pb-3 mb-4">
+              <div class="flex items-center gap-2">
+                <span class="text-2xl">📸</span>
+                <div>
+                  <h3 class="font-extrabold text-forest text-base">کارت خاطره سفر پنجشنبه</h3>
+                  <p class="text-[11px] text-gray-500">تهران ← جاده چالوس ← عباس‌آباد مازندران</p>
+                </div>
+              </div>
+              <div class="bg-emerald-50 text-forest px-3 py-1 rounded-full text-xs font-extrabold border border-emerald-200">
+                حال‌وهوای سفر: ${toPersianDigits(state.joy)}٪
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 text-xs sm:text-sm mb-4">
+              <div class="bg-paper p-3 rounded-2xl">
+                <div class="text-gray-500 text-[11px]">خودروی سفر</div>
+                <div class="font-bold text-forest mt-0.5">تویوتا کرولا ۲۰۱۲ بژ طلایی</div>
+              </div>
+              <div class="bg-paper p-3 rounded-2xl">
+                <div class="text-gray-500 text-[11px]">آووکادوهای رسیده</div>
+                <div class="font-bold text-forest mt-0.5">${toPersianDigits(state.avocadosPicked.length)} عدد عالی 🥑</div>
+              </div>
+              <div class="bg-paper p-3 rounded-2xl">
+                <div class="text-gray-500 text-[11px]">همراهان سفر</div>
+                <div class="font-bold text-forest mt-0.5">لیلا، همسرش و پریسا</div>
+              </div>
+              <div class="bg-paper p-3 rounded-2xl">
+                <div class="text-gray-500 text-[11px]">میزبانان عباس‌آباد</div>
+                <div class="font-bold text-forest mt-0.5">محسن، شادی و نیروانا (۵ ساله)</div>
+              </div>
+            </div>
+
+            <div class="mb-2 text-xs font-bold text-forest">یادگاری‌ها و خریدهای این پنجشنبه:</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${state.inventory.map(item => `
+                <span class="inline-flex items-center gap-1 bg-cream border border-[#e6dcc8] px-2.5 py-1 rounded-full text-xs text-gray-700">
+                  <span>${item.icon}</span><span>${item.label}</span>
+                </span>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="text-center">
+            <button onclick="restartGame()" class="btn-primary px-8 py-3.5 rounded-2xl font-bold text-base inline-flex items-center gap-2">
+              <span>شروع یک پنجشنبه دیگر</span>
+              <span>🔄</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function restartGame() {
+      SoundFX.chime();
+      activeStall = null;
+      inspectedAvocado = null;
+      resetState();
+      render();
+    }
+
+    // راه‌اندازی اولیه بازی پس از بارگذاری صفحه
+    window.onload = function () {
+      resetState();
+      render();
+    };
+  </script>
+</body>
+</html>
